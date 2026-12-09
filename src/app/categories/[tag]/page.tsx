@@ -14,13 +14,19 @@ export async function generateStaticParams() {
   return categories.map((cat) => ({ tag: cat.name }));
 }
 
+function resolveCategoryName(tag: string) {
+  const categories = getAllCategories();
+  if (categories.some(({ name }) => name === tag)) return tag;
+  return categories.find(({ name }) => encodeURIComponent(name) === tag)?.name ?? tag;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { tag } = await params;
+  const tag = resolveCategoryName((await params).tag);
   return { title: `${tag} - 分类`, description: `${tag} 分类下的文章` };
 }
 
 export default async function CategoryPage({ params }: Props) {
-  const { tag } = await params;
+  const tag = resolveCategoryName((await params).tag);
   const posts = getPostsByCategory(tag);
 
   if (posts.length === 0) {
